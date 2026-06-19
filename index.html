@@ -1,76 +1,121 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Dungeon Loot Splitter application for entering loot, calculating total loot, and splitting loot among party members.">
-  <meta name="author" content="Meron Woldekiros">
-  <title>Dungeon Loot Splitter</title>
-  <link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dungeon Loot Splitter Phase 2 application for calculating and splitting loot among party members.">
+    <meta name="author" content="Meron Woldekiros">
+    <title>Dungeon Loot Splitter</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
-    <h1>Dungeon Loot Splitter</h1>
-  </header>
 
-  <main>
-    <section class="panel">
-      <h2>Party Setup</h2>
+    <header>
+        <h1>Dungeon Loot Splitter</h1>
+        <p>Track loot, calculate totals, and split currency value among party members.</p>
+    </header>
 
-      <label for="partySize">Number of Party Members:</label>
-      <input type="number" id="partySize" name="partySize" min="1">
-    </section>
+    <main>
 
-    <section class="panel">
-      <h2>Add Loot</h2>
+        <section class="panel">
+            <h2>Party Setup</h2>
 
-      <label for="lootName">Loot Name:</label>
-      <input type="text" id="lootName" name="lootName">
+            <div class="form-group">
+                <label for="partySize">Party Size</label>
+                <input type="number" id="partySize" min="1" step="1" required>
+            </div>
+        </section>
 
-      <label for="lootValue">Loot Value:</label>
-      <input type="number" id="lootValue" name="lootValue" step="0.01" min="0">
+        <section class="panel">
+            <h2>Add Loot</h2>
 
-      <button id="addLootButton" type="button">Add Loot</button>
+            <div class="form-group">
+                <label for="lootName">Loot Name</label>
+                <input type="text" id="lootName" required>
+            </div>
 
-      <p id="message" aria-live="polite"></p>
-    </section>
+            <div class="form-group">
+                <label for="lootValue">Loot Value</label>
+                <input type="number" id="lootValue" min="0" step="0.01" required>
+            </div>
 
-    <section class="panel">
-      <h2>Loot List</h2>
+            <div class="form-group">
+                <label for="lootQuantity">Quantity</label>
+                <input type="number" id="lootQuantity" min="1" step="1" required>
+            </div>
 
-      <ul id="lootList">
-        <li>No loot entered yet.</li>
-      </ul>
+            <button id="addLootButton">Add Loot</button>
 
-      <p id="runningTotal">Total Loot: $0.00</p>
-    </section>
+            <p id="message" class="message"></p>
+        </section>
 
-    <section class="panel">
-      <h2>Split Loot</h2>
+        <section class="panel">
+            <h2>Loot List</h2>
 
-      <button id="splitLootButton" type="button">Split Loot</button>
+            <div id="noLootMessage">No loot added.</div>
 
-      <div>
-        <p id="finalTotal">Total Loot: $0.00</p>
-        <p id="lootPerMember">Loot Per Party Member: $0.00</p>
-      </div>
-    </section>
+            <div class="loot-table">
+                <div class="loot-header">Name</div>
+                <div class="loot-header">Value</div>
+                <div class="loot-header">Quantity</div>
+                <div class="loot-header">Remove</div>
 
-    <section class="panel reflection">
-      <h2>Logic Explanation</h2>
+                <div id="lootRows"></div>
+            </div>
 
-      <p>
-        The loot items are stored in an array. Each loot item is stored as an object with a name and value.
-        The array is declared in JavaScript so it can keep the loot items after each button click.
-      </p>
+            <div id="totalSection" class="total-row hidden">
+                Total Loot: $<span id="totalLoot">0.00</span>
+            </div>
+        </section>
 
-      <p>
-        A loop is used to calculate the total loot value. Another loop is used to display the loot list on the page.
-        Conditional logic is used to check for empty names, invalid values, missing party size, and no loot entered.
-      </p>
-    </section>
-  </main>
+        <section class="panel">
+            <h2>Split Loot</h2>
 
-  <script src="js/script.js"></script>
+            <p>
+                Loot is divided by total currency value only. Individual items are not divided or redistributed.
+            </p>
+
+            <button id="splitLootButton" disabled>Split Loot</button>
+
+            <div id="resultSection" class="hidden">
+                <p>Loot Per Party Member: $<span id="lootPerMember">0.00</span></p>
+            </div>
+        </section>
+
+        <section class="panel reflection">
+            <h2>System Explanation</h2>
+
+            <p>
+                The loot array is the single source of truth because all loot items are stored in the array.
+                Each loot item includes a name, value, and quantity. When a user adds or removes loot, the
+                array changes first, and then updateUI() runs to refresh the screen.
+            </p>
+
+            <p>
+                The quantity property was added so the app can calculate the total value of multiple copies
+                of the same item. The total loot value is calculated by multiplying each item value by its
+                quantity and adding those results together.
+            </p>
+
+            <p>
+                The updateUI() function performs the main system work. It calculates totals, renders the loot
+                list, calculates the loot per party member, enables or disables the Split Loot button, and
+                controls which sections are visible.
+            </p>
+
+            <p>
+                Conditional logic protects the app from invalid state. Empty names, negative values, invalid
+                quantities, and invalid party sizes are not allowed to control the results. This keeps the
+                interface matched to the current valid state of the application.
+            </p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Dungeon Loot Splitter</p>
+    </footer>
+
+    <script src="js/script.js"></script>
 </body>
 </html>
